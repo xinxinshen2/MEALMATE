@@ -1,0 +1,59 @@
+# codemagic.yaml
+workflows:
+  ios-app-store-release:
+    name: iOS Release Build for App Store
+    instance_type: mac_mini_m2   # 使用苹果芯片的构建机器以获得更快的速度
+    max_build_duration: 120      # 设置最大构建时间为120分钟
+    environment:
+      flutter: stable            # 使用 Flutter 的稳定版
+      xcode: latest              # 使用最新版的 Xcode
+      cocoapods: default         # 使用默认的 CocoaPods 版本
+      vars:
+        # 在 Codemagic UI 的 "Environment variables" 中设置您的 App Store Connect 凭据
+        # APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_ISSUER_ID,
+        # APP_STORE_CONNECT_PRIVATE_KEY
+        # 以及您的应用的 Bundle ID
+        - BUNDLE_ID: "com.example.mealmate" # <-- 确保这里是您自己的 Bundle ID
+
+    scripts:
+      - name: Install Flutter dependencies
+        script: |
+          flutter pub get
+
+      - name: Generate native splash screen
+        script: |
+          flutter pub run flutter_native_splash:create
+
+      - name: Run build_runner for code generation
+        script: |
+          flutter pub run build_runner build --delete-conflicting-outputs
+
+      - name: Set up keychain and code signing
+        script: |
+          keychain initialize
+          # 从 App Store Connect 获取您的证书和描述文件
+          # 这需要您在 Codemagic UI 中配置 App Store Connect API 密钥
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+      
+      - name: Build IPA
+        script: |
+          flutter build ipa --release \
+            --export-options-plist=$HOME/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      # 自动将构建好的应用上传到 App Store Connect / TestFlight
+      app_store_connect:
+        auth:
+          key_identifier: $APP_STORE_CONNECT_KEY_IDENTIFIER
+          issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+          private_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        
+        # 可选：如果您想将构建提交到 TestFlight
+        # submit_to_testflight: true 
+        # beta_groups: # 指定要通知的测试组
+        #  - "Beta Testers"
