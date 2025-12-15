@@ -1,0 +1,17 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Circle -->
+  <circle cx="256" cy="256" r="200" fill="white"/>
+  
+  <!-- Fork and Spoon Icon -->
+  <g transform="translate(156, 100)">
+    <!-- Fork -->
+    <path d="M60 0 L60 120 L70 120 L70 300 L90 300 L90 120 L100 120 L100 0 L90 0 L90 80 L80 80 L80 0 L70 0 L70 80 L60 80 L60 0 Z" fill="#2D6A4F"/>
+    
+    <!-- Spoon -->
+    <path d="M140 0 C140 0 110 30 110 70 C110 100 130 120 150 120 L150 300 L170 300 L170 120 C190 120 210 100 210 70 C210 30 180 0 180 0 L140 0 Z" fill="#2D6A4F"/>
+  </g>
+  
+  <!-- Heart (health symbol) -->
+  <path d="M256 380 L220 345 C180 305 150 275 150 240 C150 210 175 185 205 185 C225 185 244 197 256 215 C268 197 287 185 307 185 C337 185 362 210 362 240 C362 275 332 305 292 345 L256 380 Z" fill="#E07A5F"/>
+</svg>
+
